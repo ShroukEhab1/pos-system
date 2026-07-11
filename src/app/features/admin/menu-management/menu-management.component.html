@@ -1,0 +1,527 @@
+<div class="min-h-full bg-gray-50 p-4 sm:p-6 lg:p-8 font-sans">
+  <!-- Tab Controls -->
+  <div class="mb-6 flex border-b border-gray-200">
+    <button
+      type="button"
+      (click)="activeTab.set('menu')"
+      class="border-b-2 px-6 py-3 text-sm font-semibold transition focus:outline-none"
+      [class.border-posPrimary]="activeTab() === 'menu'"
+      [class.text-posPrimary]="activeTab() === 'menu'"
+      [class.border-transparent]="activeTab() !== 'menu'"
+      [class.text-gray-500]="activeTab() !== 'menu'"
+      [class.hover:text-gray-700]="activeTab() !== 'menu'"
+    >
+      Menu Management
+    </button>
+    <button
+      type="button"
+      (click)="activeTab.set('users')"
+      class="border-b-2 px-6 py-3 text-sm font-semibold transition focus:outline-none"
+      [class.border-posPrimary]="activeTab() === 'users'"
+      [class.text-posPrimary]="activeTab() === 'users'"
+      [class.border-transparent]="activeTab() !== 'users'"
+      [class.text-gray-500]="activeTab() !== 'users'"
+      [class.hover:text-gray-700]="activeTab() !== 'users'"
+    >
+      User Management
+    </button>
+  </div>
+
+  <!-- MENU MANAGEMENT VIEW -->
+  <div *ngIf="activeTab() === 'menu'">
+    <!-- Dashboard Header -->
+    <header class="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">Menu Management</h1>
+        <p class="mt-1 text-sm text-gray-500">Manage items, pricing, and categories for your POS menu.</p>
+      </div>
+      <button
+        type="button"
+        (click)="openAddModal()"
+        class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-posPrimary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-600 focus:outline-none focus:ring-2 focus:ring-posPrimary focus:ring-offset-2 sm:w-auto"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+        </svg>
+        Add New Item
+      </button>
+    </header>
+
+    <!-- Summary Banner -->
+    <div class="mb-6 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm sm:px-6">
+      <p class="text-sm text-gray-600 font-medium">
+        <span class="font-bold text-gray-900">{{ menuService.menuItems().length }}</span> items across
+        <span class="font-bold text-gray-900">{{ categories.length }}</span> categories
+      </p>
+    </div>
+
+    <!-- Desktop Menu Table -->
+    <div class="hidden md:block overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Item</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Category</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Price (Medium)</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Sizes Prices</th>
+              <th scope="col" class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200 bg-white">
+            <tr *ngFor="let item of menuService.menuItems(); trackBy: trackByItemId" class="transition hover:bg-gray-50">
+              <td class="whitespace-nowrap px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <img class="h-10 w-10 rounded-lg object-cover ring-1 ring-gray-200" [src]="item.image" [alt]="item.name" />
+                  <div>
+                    <div class="text-sm font-semibold text-gray-900">{{ item.name }}</div>
+                    <div class="text-xs text-gray-400">ID: {{ item.id }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-6 py-4">
+                <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold leading-5" [class]="getCategoryBadgeClass(item.category)">
+                  {{ item.category }}
+                </span>
+              </td>
+              <td class="whitespace-nowrap px-6 py-4 text-sm font-semibold text-gray-900">
+                {{ item.price | currency }}
+              </td>
+              <td class="whitespace-nowrap px-6 py-4 text-xs text-gray-500 font-medium">
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="rounded bg-gray-100 px-2 py-0.5">S: {{ item.sizes.small | currency }}</span>
+                  <span class="rounded bg-gray-100 px-2 py-0.5">M: {{ item.sizes.medium | currency }}</span>
+                  <span class="rounded bg-gray-100 px-2 py-0.5">L: {{ item.sizes.large | currency }}</span>
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-6 py-4 text-right text-sm">
+                <div class="flex justify-end gap-3">
+                  <button type="button" (click)="openEditModal(item)" class="font-semibold text-posPrimary hover:text-sky-700 transition focus:outline-none">
+                    Edit
+                  </button>
+                  <button type="button" (click)="deleteItem(item)" class="font-semibold text-posDanger hover:text-red-700 transition focus:outline-none">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="menuService.menuItems().length === 0">
+              <td colspan="5" class="px-6 py-12 text-center text-gray-500 font-medium">
+                No menu items yet. Click "Add New Item" to get started.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile Menu List -->
+    <div class="space-y-4 md:hidden">
+      <div *ngFor="let item of menuService.menuItems(); trackBy: trackByItemId" class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div class="flex gap-4">
+          <img class="h-16 w-16 rounded-lg object-cover ring-1 ring-gray-200" [src]="item.image" [alt]="item.name" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="truncate text-sm font-bold text-gray-900">{{ item.name }}</h3>
+              <span class="flex-shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold" [class]="getCategoryBadgeClass(item.category)">
+                {{ item.category }}
+              </span>
+            </div>
+            <p class="mt-1 text-xs text-gray-400">ID: {{ item.id }}</p>
+            <p class="mt-2 text-sm font-bold text-posPrimary">{{ item.price | currency }}</p>
+          </div>
+        </div>
+        <div class="mt-3 border-t border-gray-100 pt-3 flex flex-wrap gap-1.5 text-[11px] text-gray-500">
+          <span class="rounded bg-gray-50 px-2 py-0.5">S: {{ item.sizes.small | currency }}</span>
+          <span class="rounded bg-gray-50 px-2 py-0.5">M: {{ item.sizes.medium | currency }}</span>
+          <span class="rounded bg-gray-50 px-2 py-0.5">L: {{ item.sizes.large | currency }}</span>
+        </div>
+        <div class="mt-3 flex justify-end gap-4 border-t border-gray-100 pt-3 text-xs">
+          <button type="button" (click)="openEditModal(item)" class="font-bold text-posPrimary hover:text-sky-700 focus:outline-none">
+            Edit
+          </button>
+          <button type="button" (click)="deleteItem(item)" class="font-bold text-posDanger hover:text-red-700 focus:outline-none">
+            Delete
+          </button>
+        </div>
+      </div>
+      <div *ngIf="menuService.menuItems().length === 0" class="rounded-xl border border-dashed border-gray-300 bg-white py-12 text-center text-gray-500 font-medium">
+        No menu items yet. Tap "Add New Item" to get started.
+      </div>
+    </div>
+
+    <!-- Edit/Add Menu Item Modal Overlay -->
+    <div
+      *ngIf="isModalOpen"
+      class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
+      (click)="closeModal()"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="modalTitle"
+    >
+      <div class="w-full max-w-lg rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl" (click)="$event.stopPropagation()">
+        <div class="mb-4 flex items-center justify-between border-b border-gray-100 pb-3">
+          <h3 class="text-lg font-bold text-gray-900">{{ modalTitle }}</h3>
+          <button
+            type="button"
+            (click)="closeModal()"
+            class="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            aria-label="Close modal"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+
+        <form [formGroup]="itemForm" (ngSubmit)="onSubmit()" class="space-y-4">
+          <!-- Item Name -->
+          <div>
+            <label for="item-name" class="mb-1 block text-sm font-semibold text-gray-700">Item Name</label>
+            <input
+              id="item-name"
+              type="text"
+              formControlName="name"
+              class="w-full rounded-lg border px-3 py-2 text-sm focus:border-posPrimary focus:outline-none focus:ring-2 focus:ring-posPrimary/20"
+              [class.border-red-500]="isInvalid('name')"
+              [class.border-gray-300]="!isInvalid('name')"
+            />
+            <p *ngIf="isInvalid('name')" class="mt-1 text-xs font-semibold text-red-500">
+              Name is required and must be at least 2 characters.
+            </p>
+          </div>
+
+          <!-- Category and Base Price -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="item-category" class="mb-1 block text-sm font-semibold text-gray-700">Category</label>
+              <select
+                id="item-category"
+                formControlName="category"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-posPrimary focus:outline-none focus:ring-2 focus:ring-posPrimary/20"
+                [class.border-red-500]="isInvalid('category')"
+              >
+                <option value="" disabled>Select category</option>
+                <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+              </select>
+              <p *ngIf="isInvalid('category')" class="mt-1 text-xs font-semibold text-red-500">
+                Category is required.
+              </p>
+            </div>
+            <div>
+              <label for="item-price" class="mb-1 block text-sm font-semibold text-gray-700">Base Price</label>
+              <input
+                id="item-price"
+                type="number"
+                step="0.01"
+                formControlName="price"
+                class="w-full rounded-lg border px-3 py-2 text-sm focus:border-posPrimary focus:outline-none focus:ring-2 focus:ring-posPrimary/20"
+                [class.border-red-500]="isInvalid('price')"
+                [class.border-gray-300]="!isInvalid('price')"
+              />
+              <p *ngIf="isInvalid('price')" class="mt-1 text-xs font-semibold text-red-500">
+                Base Price is required.
+              </p>
+            </div>
+          </div>
+
+          <!-- Sizes pricing -->
+          <fieldset formGroupName="sizes">
+            <legend class="mb-2 text-sm font-semibold text-gray-700">Pricing by Size</legend>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label for="size-small" class="mb-1 block text-xs text-gray-500 font-medium">Small</label>
+                <input
+                  id="size-small"
+                  type="number"
+                  step="0.01"
+                  formControlName="small"
+                  class="w-full rounded-lg border px-3 py-2 text-sm focus:border-posPrimary focus:outline-none focus:ring-2 focus:ring-posPrimary/20"
+                  [class.border-red-500]="isSizeInvalid('small')"
+                  [class.border-gray-300]="!isSizeInvalid('small')"
+                />
+              </div>
+              <div>
+                <label for="size-medium" class="mb-1 block text-xs text-gray-500 font-medium">Medium</label>
+                <input
+                  id="size-medium"
+                  type="number"
+                  step="0.01"
+                  formControlName="medium"
+                  class="w-full rounded-lg border px-3 py-2 text-sm focus:border-posPrimary focus:outline-none focus:ring-2 focus:ring-posPrimary/20"
+                  [class.border-red-500]="isSizeInvalid('medium')"
+                  [class.border-gray-300]="!isSizeInvalid('medium')"
+                />
+              </div>
+              <div>
+                <label for="size-large" class="mb-1 block text-xs text-gray-500 font-medium">Large</label>
+                <input
+                  id="size-large"
+                  type="number"
+                  step="0.01"
+                  formControlName="large"
+                  class="w-full rounded-lg border px-3 py-2 text-sm focus:border-posPrimary focus:outline-none focus:ring-2 focus:ring-posPrimary/20"
+                  [class.border-red-500]="isSizeInvalid('large')"
+                  [class.border-gray-300]="!isSizeInvalid('large')"
+                />
+              </div>
+            </div>
+            <p *ngIf="isSizeInvalid('small') || isSizeInvalid('medium') || isSizeInvalid('large')" class="mt-1 text-xs font-semibold text-red-500">
+              All size prices are required.
+            </p>
+          </fieldset>
+
+          <!-- Image URL -->
+          <div>
+            <label for="item-image" class="mb-1 block text-sm font-semibold text-gray-700">Image URL</label>
+            <input
+              id="item-image"
+              type="text"
+              formControlName="image"
+              placeholder="https://images.unsplash.com/..."
+              class="w-full rounded-lg border px-3 py-2 text-sm focus:border-posPrimary focus:outline-none focus:ring-2 focus:ring-posPrimary/20"
+              [class.border-red-500]="isInvalid('image')"
+              [class.border-gray-300]="!isInvalid('image')"
+            />
+            <p *ngIf="isInvalid('image')" class="mt-1 text-xs font-semibold text-red-500">
+              Valid image URL is required.
+            </p>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-col-reverse gap-2 border-t border-gray-200 pt-4 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              (click)="closeModal()"
+              class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-1"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="rounded-lg bg-posPrimary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-600 focus:outline-none focus:ring-2 focus:ring-posPrimary focus:ring-offset-1"
+            >
+              {{ isEditMode ? 'Save Changes' : 'Add Item' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER MANAGEMENT VIEW -->
+  <div *ngIf="activeTab() === 'users'">
+    <!-- User Management Header -->
+    <header class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900 sm:text-2xl">User Accounts</h2>
+        <p class="mt-1 text-sm text-gray-500">Manage cashier and kitchen user accounts and authorization roles.</p>
+      </div>
+      <button
+        type="button"
+        (click)="openAddUserModal()"
+        class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-posPrimary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-600 focus:outline-none focus:ring-2 focus:ring-posPrimary focus:ring-offset-2 sm:w-auto"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z" />
+        </svg>
+        Add New User
+      </button>
+    </header>
+
+    <!-- Users Table (Desktop) -->
+    <div class="hidden md:block overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Username</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Role</th>
+            <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 bg-white">
+          <tr *ngFor="let user of authService.users(); trackBy: trackByUserId" class="transition hover:bg-gray-50">
+            <td class="whitespace-nowrap px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="h-8 w-8 rounded-lg bg-gray-100 flex items-center justify-center font-bold text-gray-700 capitalize">
+                  {{ user.username.charAt(0) }}
+                </div>
+                <span class="text-sm font-semibold text-gray-900 capitalize">{{ user.username }}</span>
+              </div>
+            </td>
+            <td class="whitespace-nowrap px-6 py-4 text-sm font-semibold text-gray-500 capitalize">
+              <span
+                class="rounded-full px-2.5 py-1 text-xs font-semibold uppercase leading-5"
+                [class.bg-purple-100]="user.role === 'admin'"
+                [class.text-purple-700]="user.role === 'admin'"
+                [class.bg-blue-100]="user.role === 'cashier'"
+                [class.text-blue-700]="user.role === 'cashier'"
+                [class.bg-amber-100]="user.role === 'kitchen'"
+                [class.text-amber-700]="user.role === 'kitchen'"
+              >
+                {{ user.role }}
+              </span>
+            </td>
+            <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
+              <div class="flex justify-end gap-3">
+                <button
+                  type="button"
+                  (click)="openEditUserModal(user)"
+                  class="font-semibold text-posPrimary hover:text-sky-700 transition focus:outline-none"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  (click)="deleteUser(user)"
+                  [disabled]="user.username === authService.currentUser()?.username"
+                  class="font-semibold text-posDanger hover:text-red-700 transition focus:outline-none disabled:opacity-30 disabled:cursor-not-allowed"
+                >
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Users Cards List (Mobile) -->
+    <div class="md:hidden space-y-4">
+      <div *ngFor="let user of authService.users(); trackBy: trackByUserId" class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <div class="h-8 w-8 rounded-lg bg-gray-100 flex items-center justify-center font-bold text-gray-700 capitalize">
+              {{ user.username.charAt(0) }}
+            </div>
+            <span class="text-sm font-semibold text-gray-900 capitalize">{{ user.username }}</span>
+          </div>
+          <span
+            class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
+            [class.bg-purple-100]="user.role === 'admin'"
+            [class.text-purple-700]="user.role === 'admin'"
+            [class.bg-blue-100]="user.role === 'cashier'"
+            [class.text-blue-700]="user.role === 'cashier'"
+            [class.bg-amber-100]="user.role === 'kitchen'"
+            [class.text-amber-700]="user.role === 'kitchen'"
+          >
+            {{ user.role }}
+          </span>
+        </div>
+        <div class="flex justify-end gap-4 border-t border-gray-100 pt-3 text-xs">
+          <button type="button" (click)="openEditUserModal(user)" class="font-bold text-posPrimary hover:text-sky-700 focus:outline-none">
+            Edit
+          </button>
+          <button
+            type="button"
+            (click)="deleteUser(user)"
+            [disabled]="user.username === authService.currentUser()?.username"
+            class="font-bold text-posDanger hover:text-red-700 focus:outline-none disabled:opacity-30"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+      <div *ngIf="authService.users().length === 0" class="rounded-xl border border-dashed border-gray-300 bg-white py-12 text-center text-gray-500 font-medium">
+        No user accounts yet. Click "Add New User" to get started.
+      </div>
+    </div>
+  </div>
+
+  <!-- User Modal Form Overlay -->
+  <div
+    *ngIf="isUserModalOpen"
+    class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
+    (click)="closeUserModal()"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="modalUserTitle"
+  >
+    <div class="w-full max-w-md rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl" (click)="$event.stopPropagation()">
+      <div class="mb-4 flex items-center justify-between border-b border-gray-100 pb-3">
+        <h3 class="text-lg font-bold text-gray-900">{{ modalUserTitle }}</h3>
+        <button
+          type="button"
+          (click)="closeUserModal()"
+          class="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+          aria-label="Close modal"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+
+      <form [formGroup]="userForm" (ngSubmit)="onUserSubmit()" class="space-y-4">
+        <!-- Username -->
+        <div>
+          <label for="user-username" class="mb-1 block text-sm font-semibold text-gray-700">Username</label>
+          <input
+            id="user-username"
+            type="text"
+            formControlName="username"
+            class="w-full rounded-lg border px-3 py-2 text-sm focus:border-posPrimary focus:outline-none focus:ring-2 focus:ring-posPrimary/20"
+            [class.border-red-500]="isUserInvalid('username')"
+            [class.border-gray-300]="!isUserInvalid('username')"
+          />
+          <p *ngIf="isUserInvalid('username')" class="text-red-500 text-[11px] font-semibold mt-1">
+            Username is required and must be at least 3 characters.
+          </p>
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label for="user-password" class="mb-1 block text-sm font-semibold text-gray-700">
+            Password <span *ngIf="isUserEditMode" class="text-xs text-gray-400 font-medium">(Leave blank to keep current)</span>
+          </label>
+          <input
+            id="user-password"
+            type="password"
+            formControlName="password"
+            class="w-full rounded-lg border px-3 py-2 text-sm focus:border-posPrimary focus:outline-none focus:ring-2 focus:ring-posPrimary/20"
+            [class.border-red-500]="isUserInvalid('password')"
+            [class.border-gray-300]="!isUserInvalid('password')"
+          />
+          <p *ngIf="isUserInvalid('password')" class="text-red-500 text-[11px] font-semibold mt-1">
+            Password must be at least 4 characters.
+          </p>
+        </div>
+
+        <!-- Role -->
+        <div>
+          <label for="user-role" class="mb-1 block text-sm font-semibold text-gray-700">Role</label>
+          <select
+            id="user-role"
+            formControlName="role"
+            class="w-full rounded-lg border px-3 py-2 text-sm focus:border-posPrimary focus:outline-none focus:ring-2 focus:ring-posPrimary/20 bg-white"
+            [class.border-red-500]="isUserInvalid('role')"
+            [class.border-gray-300]="!isUserInvalid('role')"
+          >
+            <option value="" disabled>Select User Role</option>
+            <option *ngFor="let role of userRoles" [value]="role" class="capitalize">{{ role }}</option>
+          </select>
+          <p *ngIf="isUserInvalid('role')" class="text-red-500 text-[11px] font-semibold mt-1">
+            Role selection is required.
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col-reverse gap-2 border-t border-gray-200 pt-4 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            (click)="closeUserModal()"
+            class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-1"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="rounded-lg bg-posPrimary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-600 focus:outline-none focus:ring-2 focus:ring-posPrimary focus:ring-offset-1"
+          >
+            {{ isUserEditMode ? 'Save Changes' : 'Create User' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

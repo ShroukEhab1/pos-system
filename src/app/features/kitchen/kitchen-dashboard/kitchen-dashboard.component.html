@@ -1,0 +1,161 @@
+<div class="min-h-screen bg-gray-100 p-4 sm:p-6 lg:p-8 font-sans">
+  <!-- Header Section -->
+  <header class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-white p-5 rounded-2xl shadow-sm">
+    <div>
+      <h1 class="text-2xl font-black text-gray-900 tracking-tight sm:text-3xl">Kitchen Display System (KDS)</h1>
+      <p class="text-sm text-gray-500 mt-1">Monitor, prepare, and deliver active customer orders</p>
+    </div>
+    
+    <!-- Tab Controls -->
+    <div class="inline-flex rounded-xl bg-gray-100 p-1 self-start sm:self-auto">
+      <button
+        type="button"
+        (click)="selectedTab.set('active')"
+        class="rounded-lg px-4 py-2 text-sm font-bold transition duration-150 focus:outline-none"
+        [class.bg-white]="selectedTab() === 'active'"
+        [class.text-gray-900]="selectedTab() === 'active'"
+        [class.shadow-sm]="selectedTab() === 'active'"
+        [class.text-gray-500]="selectedTab() !== 'active'"
+        [class.hover:text-gray-900]="selectedTab() !== 'active'"
+      >
+        Active Orders
+      </button>
+      <button
+        type="button"
+        (click)="selectedTab.set('completed')"
+        class="rounded-lg px-4 py-2 text-sm font-bold transition duration-150 focus:outline-none"
+        [class.bg-white]="selectedTab() === 'completed'"
+        [class.text-gray-900]="selectedTab() === 'completed'"
+        [class.shadow-sm]="selectedTab() === 'completed'"
+        [class.text-gray-500]="selectedTab() !== 'completed'"
+        [class.hover:text-gray-900]="selectedTab() !== 'completed'"
+      >
+        Completed
+      </button>
+    </div>
+  </header>
+
+  <!-- Orders Grid -->
+  <main class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+    <div
+      *ngFor="let order of filteredOrders"
+      class="order-card rounded-2xl bg-white shadow-sm border-2 overflow-hidden flex flex-col h-full transition duration-300"
+      [class.border-blue-500]="order.status === 'new'"
+      [class.animate-border-blink]="order.status === 'new'"
+      [class.border-amber-400]="order.status === 'preparing'"
+      [class.border-green-500]="order.status === 'ready'"
+      [class.border-gray-200]="order.status === 'delivered'"
+    >
+      <!-- Card Header -->
+      <div
+        class="px-5 py-4 flex items-center justify-between border-b"
+        [class.bg-blue-50]="order.status === 'new'"
+        [class.border-blue-100]="order.status === 'new'"
+        [class.bg-amber-50]="order.status === 'preparing'"
+        [class.border-amber-100]="order.status === 'preparing'"
+        [class.bg-green-50]="order.status === 'ready'"
+        [class.border-green-100]="order.status === 'ready'"
+        [class.bg-gray-50]="order.status === 'delivered'"
+        [class.border-gray-100]="order.status === 'delivered'"
+      >
+        <div>
+          <h2 class="text-lg font-black text-gray-900 tracking-tight">{{ order.orderNumber }}</h2>
+          <p class="text-xs text-gray-500 font-semibold mt-0.5">
+            {{ getElapsedTime(order.timestamp) }}
+          </p>
+        </div>
+
+        <span
+          class="rounded-full px-3 py-1 text-xs font-black tracking-wide uppercase shadow-sm"
+          [class.bg-blue-100]="order.status === 'new'"
+          [class.text-blue-800]="order.status === 'new'"
+          [class.bg-amber-100]="order.status === 'preparing'"
+          [class.text-amber-800]="order.status === 'preparing'"
+          [class.bg-green-100]="order.status === 'ready'"
+          [class.text-green-800]="order.status === 'ready'"
+          [class.bg-gray-100]="order.status === 'delivered'"
+          [class.text-gray-800]="order.status === 'delivered'"
+        >
+          {{ getStatusLabel(order.status) }}
+        </span>
+      </div>
+
+      <!-- Card Body (Items List) -->
+      <div class="p-5 flex-1 flex flex-col justify-between">
+        <div>
+          <ul class="divide-y divide-gray-100">
+            <li *ngFor="let item of order.items" class="py-3 flex flex-col">
+              <div class="flex items-start justify-between">
+                <div class="font-bold text-gray-900 text-sm">
+                  {{ item.menuItem.name }}
+                  <span class="text-xs text-gray-500 font-medium ml-1">
+                    ({{ capitalize(item.selectedSize) }})
+                  </span>
+                </div>
+                <div class="h-6 w-6 rounded-md bg-gray-100 flex items-center justify-center font-extrabold text-sm text-gray-800">
+                  x{{ item.quantity }}
+                </div>
+              </div>
+              
+              <!-- Item Notes -->
+              <div *ngIf="item.notes" class="mt-1">
+                <span class="text-xs font-bold text-posDanger bg-red-50 px-2 py-0.5 rounded">
+                  Note: {{ item.notes }}
+                </span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Order Level Notes (if applicable) -->
+        <div *ngIf="order.notes" class="mt-4 border-t border-gray-100 pt-3">
+          <p class="text-xs font-bold text-posWarning bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-100">
+            Order Note: {{ order.notes }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Card Actions / Workflow Button -->
+      <div *ngIf="order.status !== 'delivered'" class="p-5 bg-gray-50/50 border-t border-gray-100">
+        <button
+          type="button"
+          (click)="advanceOrderStatus(order)"
+          class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-extrabold text-white transition-all shadow-md active:scale-[0.98]"
+          [class.bg-blue-600]="order.status === 'new'"
+          [class.hover:bg-blue-700]="order.status === 'new'"
+          [class.bg-amber-500]="order.status === 'preparing'"
+          [class.hover:bg-amber-600]="order.status === 'preparing'"
+          [class.bg-green-600]="order.status === 'ready'"
+          [class.hover:bg-green-700]="order.status === 'ready'"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd" />
+          </svg>
+          {{ getActionButtonLabel(order.status) }}
+        </button>
+      </div>
+
+      <!-- Completed Timestamp inside Completed Tab -->
+      <div *ngIf="order.status === 'delivered'" class="px-5 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500 font-semibold">
+        <span>Delivered At</span>
+        <span>{{ order.timestamp | date:'shortTime' }}</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Empty State -->
+  <div
+    *ngIf="filteredOrders.length === 0"
+    class="flex flex-col items-center justify-center bg-white border border-gray-200 border-dashed rounded-2xl py-20 px-4 text-center mt-6"
+  >
+    <div class="h-16 w-16 bg-gray-50 rounded-full flex items-center justify-center text-gray-400 mb-4 shadow-sm border border-gray-100">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+      </svg>
+    </div>
+    <h3 class="text-lg font-extrabold text-gray-900">No Orders Displayed</h3>
+    <p class="text-sm text-gray-500 mt-1 max-w-sm">
+      {{ selectedTab() === 'active' ? 'Orders placed in the cashier view will automatically slide in here real-time.' : 'Orders marked as delivered will be listed here for reference.' }}
+    </p>
+  </div>
+</div>

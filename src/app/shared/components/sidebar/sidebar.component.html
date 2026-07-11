@@ -1,0 +1,90 @@
+<div class="h-full flex flex-col justify-between bg-gray-950 text-gray-100 font-sans border-r border-gray-900">
+  <div>
+    <!-- Logo / Brand Header -->
+    <div class="px-6 py-5 flex items-center justify-between border-b border-gray-900/60">
+      <div class="flex items-center gap-2">
+        <div class="h-9 w-9 rounded-xl bg-posPrimary flex items-center justify-center font-extrabold text-white text-xl shadow-lg shadow-posPrimary/20">
+          P
+        </div>
+        <div>
+          <span class="font-black text-base tracking-wider uppercase block">POS System</span>
+          <span class="text-[10px] text-gray-500 font-bold tracking-widest block -mt-0.5">DASHBOARD</span>
+        </div>
+      </div>
+      <!-- Mobile Close Icon -->
+      <button
+        type="button"
+        (click)="layoutService.toggleSidebar(false)"
+        class="lg:hidden p-1.5 rounded-lg text-gray-500 hover:text-white hover:bg-gray-800 transition"
+        aria-label="Close menu"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Navigation Menu Items -->
+    <nav class="px-4 py-6 space-y-1.5 flex-1">
+      <a
+        routerLink="/cashier"
+        routerLinkActive="bg-posPrimary text-white shadow-lg shadow-posPrimary/20"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="layoutService.toggleSidebar(false)"
+        class="flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all group text-gray-400 hover:text-white hover:bg-gray-900"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transition group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+        </svg>
+        <span>Cashier POS</span>
+      </a>
+
+      <a
+        routerLink="/kitchen"
+        routerLinkActive="bg-posPrimary text-white shadow-lg shadow-posPrimary/20"
+        (click)="layoutService.toggleSidebar(false)"
+        class="flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all group text-gray-400 hover:text-white hover:bg-gray-900"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transition group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span>Kitchen KDS</span>
+      </a>
+
+      <a
+        routerLink="/admin/menu"
+        routerLinkActive="bg-posPrimary text-white shadow-lg shadow-posPrimary/20"
+        (click)="layoutService.toggleSidebar(false)"
+        class="flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all group text-gray-400 hover:text-white hover:bg-gray-900"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transition group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>Admin Panel</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Sidebar Footer -->
+  <div class="p-4 border-t border-gray-900/60 bg-gray-950/40 space-y-3">
+    <!-- Logged in User info -->
+    <div *ngIf="authService.currentUser() as user" class="flex items-center justify-between px-2 text-xs text-gray-500 font-semibold">
+      <span>User: <strong class="text-gray-300 font-bold capitalize">{{ user.username }}</strong></span>
+      <span class="px-1.5 py-0.5 rounded bg-gray-900 text-[10px] text-gray-400 capitalize border border-gray-800">{{ user.role }}</span>
+    </div>
+    
+    <button
+      *ngIf="authService.currentUser()"
+      type="button"
+      (click)="logout()"
+      class="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-bold text-red-400 bg-red-950/20 border border-red-900/30 hover:bg-red-950/40 hover:text-red-300 transition"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+      </svg>
+      <span>Logout</span>
+    </button>
+    <p class="text-[10px] text-gray-600 font-semibold text-center">POS System v1.1.0</p>
+  </div>
+</div>

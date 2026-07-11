@@ -1,0 +1,94 @@
+<div class="cashier-dashboard min-h-screen bg-gray-50 flex flex-col font-sans">
+  <!-- Top Navigation/Header (hidden on print) -->
+  <header class="no-print border-b border-gray-200 bg-white px-4 py-4 shadow-sm sm:px-6">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-xl font-extrabold text-gray-900 sm:text-2xl tracking-tight">Cashier POS</h1>
+        <p class="text-sm text-gray-500">Select items, build the order, and send to kitchen</p>
+      </div>
+      <div class="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 px-3 py-1.5 rounded-full border border-gray-100 self-start sm:self-auto">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-posSuccess animate-pulse"></span>
+        <span class="font-medium">Register Open</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <div class="flex-1 grid grid-cols-1 lg:grid-cols-[65%_35%] overflow-hidden">
+    <!-- Left Panel: Menu (Scrollable) -->
+    <section class="no-print h-[calc(100vh-80px)] overflow-y-auto p-4 lg:p-6 lg:border-r lg:border-gray-200 bg-gray-50">
+      <app-menu-grid></app-menu-grid>
+    </section>
+
+    <!-- Right Panel: Cart (Desktop only, scrollable) -->
+    <section class="hidden lg:block h-[calc(100vh-80px)] overflow-y-auto p-6 bg-white">
+      <app-order-cart></app-order-cart>
+    </section>
+  </div>
+
+  <!-- Mobile Floating Cart Trigger (hidden on desktop / print) -->
+  <div class="lg:hidden no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[90%] max-w-md">
+    <button
+      type="button"
+      (click)="toggleMobileCart(true)"
+      class="w-full flex items-center justify-between bg-gradient-to-r from-posPrimary to-sky-600 text-white px-6 py-4 rounded-full shadow-xl hover:shadow-2xl active:scale-[0.98] transition-all duration-200"
+    >
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span
+            *ngIf="cartService.itemCount() > 0"
+            class="absolute -top-2 -right-2 bg-posDanger text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-sky-600"
+          >
+            {{ cartService.itemCount() }}
+          </span>
+        </div>
+        <span class="font-bold tracking-wide">View Order</span>
+      </div>
+      <span class="font-extrabold text-lg">{{ cartService.total() | currency }}</span>
+    </button>
+  </div>
+
+  <!-- Mobile Sliding Cart Drawer (hidden on desktop) -->
+  <div
+    *ngIf="isMobileCartOpen()"
+    class="lg:hidden no-print fixed inset-0 z-50 flex flex-col justify-end"
+    role="dialog"
+    aria-modal="true"
+  >
+    <!-- Backdrop -->
+    <div
+      (click)="toggleMobileCart(false)"
+      class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300"
+    ></div>
+
+    <!-- Drawer Panel -->
+    <div
+      class="relative bg-white rounded-t-3xl shadow-2xl z-10 max-h-[85vh] flex flex-col animate-slide-up"
+    >
+      <!-- Drag handle / close area -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-posPrimary"></span>
+          <h2 class="text-lg font-bold text-gray-900">Your Order</h2>
+        </div>
+        <button
+          type="button"
+          (click)="toggleMobileCart(false)"
+          class="p-2 text-gray-400 hover:text-gray-600 bg-gray-100 rounded-full transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Drawer Content -->
+      <div class="flex-1 overflow-y-auto p-4">
+        <app-order-cart></app-order-cart>
+      </div>
+    </div>
+  </div>
+</div>

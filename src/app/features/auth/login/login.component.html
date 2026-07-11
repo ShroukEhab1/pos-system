@@ -1,0 +1,86 @@
+<div class="min-h-screen w-full bg-gradient-to-br from-gray-50 via-slate-100 to-gray-100 flex items-center justify-center p-4 font-sans relative overflow-hidden">
+  <!-- Glowing blob decoration (subtle light-themed blobs) -->
+  <div class="absolute w-80 h-80 bg-posPrimary/10 rounded-full blur-3xl -top-20 -left-20 pointer-events-none"></div>
+  <div class="absolute w-80 h-80 bg-sky-500/10 rounded-full blur-3xl -bottom-20 -right-20 pointer-events-none"></div>
+
+  <div class="w-full max-w-md bg-white/80 backdrop-blur-xl border border-white/80 rounded-3xl p-8 shadow-xl relative z-10">
+    <!-- Brand Info -->
+    <div class="text-center mb-8">
+      <div class="inline-flex h-14 w-14 rounded-2xl bg-posPrimary items-center justify-center font-black text-white text-3xl shadow-lg shadow-posPrimary/30 mb-4 animate-pulse">
+        P
+      </div>
+      <h2 class="text-2xl font-black text-gray-900 tracking-tight">Welcome Back</h2>
+      <p class="text-[11px] text-gray-400 mt-1.5 uppercase tracking-widest font-semibold">POS System Sign In</p>
+    </div>
+
+    <!-- Error Banner -->
+    <div
+      *ngIf="loginError()"
+      class="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-700 text-xs font-semibold flex items-center gap-2"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0 text-red-500" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+      </svg>
+      <span>{{ loginError() }}</span>
+    </div>
+
+    <!-- Login Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-5">
+      <!-- Username Field -->
+      <div>
+        <label for="username" class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Username</label>
+        <div class="relative">
+          <input
+            id="username"
+            type="text"
+            formControlName="username"
+            placeholder="e.g. admin"
+            class="w-full bg-white border border-gray-250 rounded-xl px-4 py-3.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-posPrimary/25 focus:border-posPrimary transition"
+            [class.border-red-500]="isInvalid('username')"
+            [class.border-gray-200]="!isInvalid('username')"
+          />
+        </div>
+        <p *ngIf="isInvalid('username')" class="text-red-600 text-[11px] font-semibold mt-1">
+          Username must be at least 3 characters.
+        </p>
+      </div>
+
+      <!-- Password Field -->
+      <div>
+        <label for="password" class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Password</label>
+        <div class="relative">
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="••••••••"
+            class="w-full bg-white border border-gray-250 rounded-xl px-4 py-3.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-posPrimary/25 focus:border-posPrimary transition"
+            [class.border-red-500]="isInvalid('password')"
+            [class.border-gray-200]="!isInvalid('password')"
+          />
+        </div>
+        <p *ngIf="isInvalid('password')" class="text-red-600 text-[11px] font-semibold mt-1">
+          Password must be at least 4 characters.
+        </p>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="w-full bg-gradient-to-r from-posPrimary to-sky-600 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm transition hover:shadow-lg hover:shadow-posPrimary/20 focus:outline-none focus:ring-2 focus:ring-posPrimary active:scale-[0.99] mt-2 shadow-md"
+      >
+        Sign In
+      </button>
+    </form>
+
+    <!-- Sign In Tips -->
+    <div class="mt-8 border-t border-gray-100 pt-6 text-center">
+      <p class="text-[10px] text-gray-450 font-bold uppercase tracking-wider mb-3">Quick Demo Credentials</p>
+      <div class="flex flex-wrap justify-center gap-2">
+        <span class="px-2.5 py-1 rounded bg-gray-50 text-gray-500 text-[10px] font-semibold border border-gray-200/60">admin / password</span>
+        <span class="px-2.5 py-1 rounded bg-gray-50 text-gray-500 text-[10px] font-semibold border border-gray-200/60">cashier / password</span>
+        <span class="px-2.5 py-1 rounded bg-gray-50 text-gray-500 text-[10px] font-semibold border border-gray-200/60">kitchen / password</span>
+      </div>
+    </div>
+  </div>
+</div>

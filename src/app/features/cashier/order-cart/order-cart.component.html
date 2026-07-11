@@ -1,0 +1,212 @@
+<div class="no-print flex h-full flex-col rounded-xl border border-gray-200 bg-white shadow-sm">
+  <!-- Cart Header -->
+  <div class="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+    <div>
+      <h2 class="text-lg font-bold text-gray-900">Current Order</h2>
+      <p class="text-xs text-gray-500">
+        {{ cartService.itemCount() }} item{{ cartService.itemCount() === 1 ? '' : 's' }}
+      </p>
+    </div>
+    <span
+      *ngIf="cartService.cartItems().length > 0"
+      class="rounded-full bg-posPrimary/10 px-2.5 py-1 text-xs font-semibold text-posPrimary"
+    >
+      Active
+    </span>
+  </div>
+
+  <!-- Cart Items -->
+  <div class="flex-1 overflow-y-auto px-4 py-3" style="max-height: 45vh">
+    <div
+      *ngIf="cartService.cartItems().length === 0"
+      class="flex h-full min-h-[200px] flex-col items-center justify-center text-center text-gray-400"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="mb-3 h-12 w-12 opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+      </svg>
+      <p class="text-sm font-medium">Cart is empty</p>
+      <p class="mt-1 text-xs">Tap a menu item to begin</p>
+    </div>
+
+    <ul *ngIf="cartService.cartItems().length > 0" class="space-y-3">
+      <li
+        *ngFor="let item of cartService.cartItems(); trackBy: trackByLineId"
+        class="rounded-lg border border-gray-100 bg-gray-50 p-3"
+      >
+        <div class="mb-2 flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-semibold text-gray-900">
+              {{ item.menuItem.name }}
+            </p>
+            <p class="text-xs text-gray-500">
+              {{ capitalizeSize(item.selectedSize) }} ·
+              {{ item.menuItem.sizes[item.selectedSize] | currency }} each
+            </p>
+            <p *ngIf="item.notes" class="mt-1 text-xs italic text-gray-500">
+              "{{ item.notes }}"
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="cartService.removeItem(item.lineId)"
+            class="flex-shrink-0 rounded-lg p-1.5 text-gray-400 transition hover:bg-red-50 hover:text-posDanger focus:outline-none focus:ring-2 focus:ring-posDanger"
+            aria-label="Remove item"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <div class="inline-flex items-center rounded-lg border border-gray-200 bg-white">
+            <button
+              type="button"
+              (click)="cartService.decrementQuantity(item.lineId)"
+              class="rounded-l-lg px-2.5 py-1.5 text-gray-600 transition hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-posPrimary"
+              aria-label="Decrease quantity"
+            >
+              −
+            </button>
+            <span class="min-w-[2rem] px-2 text-center text-sm font-semibold text-gray-900">
+              {{ item.quantity }}
+            </span>
+            <button
+              type="button"
+              (click)="cartService.incrementQuantity(item.lineId)"
+              class="rounded-r-lg px-2.5 py-1.5 text-gray-600 transition hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-posPrimary"
+              aria-label="Increase quantity"
+            >
+              +
+            </button>
+          </div>
+          <span class="text-sm font-bold text-gray-900">
+            {{ item.itemTotal | currency }}
+          </span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Footer: Total, Payment, Actions -->
+  <div class="border-t border-gray-200 px-4 py-4">
+    <div class="mb-4 flex items-center justify-between">
+      <span class="text-sm font-medium text-gray-600">Total</span>
+      <span class="text-2xl font-bold text-gray-900">
+        {{ cartService.total() | currency }}
+      </span>
+    </div>
+
+    <!-- Payment Method -->
+    <div class="mb-4">
+      <p class="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">
+        Payment Method
+      </p>
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          (click)="selectPayment('cash')"
+          class="rounded-lg border px-3 py-2.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-posPrimary focus:ring-offset-1"
+          [class.border-posPrimary]="cartService.paymentMethod() === 'cash'"
+          [class.bg-posPrimary]="cartService.paymentMethod() === 'cash'"
+          [class.text-white]="cartService.paymentMethod() === 'cash'"
+          [class.border-gray-200]="cartService.paymentMethod() !== 'cash'"
+          [class.bg-white]="cartService.paymentMethod() !== 'cash'"
+          [class.text-gray-700]="cartService.paymentMethod() !== 'cash'"
+        >
+          Cash
+        </button>
+        <button
+          type="button"
+          (click)="selectPayment('card')"
+          class="rounded-lg border px-3 py-2.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-posPrimary focus:ring-offset-1"
+          [class.border-posPrimary]="cartService.paymentMethod() === 'card'"
+          [class.bg-posPrimary]="cartService.paymentMethod() === 'card'"
+          [class.text-white]="cartService.paymentMethod() === 'card'"
+          [class.border-gray-200]="cartService.paymentMethod() !== 'card'"
+          [class.bg-white]="cartService.paymentMethod() !== 'card'"
+          [class.text-gray-700]="cartService.paymentMethod() !== 'card'"
+        >
+          Bank Card
+        </button>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <button
+        type="button"
+        (click)="confirmAndSendToKitchen()"
+        [disabled]="cartService.cartItems().length === 0"
+        class="rounded-lg bg-posSuccess px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-posSuccess focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        Confirm &amp; Send to Kitchen
+      </button>
+      <button
+        type="button"
+        (click)="printInvoice()"
+        [disabled]="cartService.cartItems().length === 0"
+        class="rounded-lg border-2 border-posPrimary bg-white px-4 py-3 text-sm font-semibold text-posPrimary transition hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-posPrimary focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        Print Invoice
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Print Receipt (hidden on screen, visible when printing) -->
+<div class="print-receipt" aria-hidden="true">
+  <div class="receipt-content">
+    <header class="receipt-header">
+      <h1>POS Restaurant</h1>
+      <p>123 Main Street</p>
+      <p>Tel: (555) 123-4567</p>
+    </header>
+
+    <div class="receipt-divider"></div>
+
+    <div class="receipt-meta">
+      <p><strong>Date:</strong> {{ receiptDate | date: 'medium' }}</p>
+      <p *ngIf="lastOrderNumber"><strong>Order #:</strong> {{ lastOrderNumber }}</p>
+      <p>
+        <strong>Payment:</strong>
+        {{ cartService.paymentMethod() === 'cash' ? 'Cash' : 'Bank Card' }}
+      </p>
+    </div>
+
+    <div class="receipt-divider"></div>
+
+    <table class="receipt-items">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Price</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of cartService.cartItems(); trackBy: trackByLineId">
+          <td>
+            {{ item.menuItem.name }}
+            <span class="receipt-size">({{ capitalizeSize(item.selectedSize) }})</span>
+            <span *ngIf="item.notes" class="receipt-note">{{ item.notes }}</span>
+          </td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.itemTotal | currency }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="receipt-divider"></div>
+
+    <div class="receipt-total">
+      <span>Total</span>
+      <span>{{ cartService.total() | currency }}</span>
+    </div>
+
+    <footer class="receipt-footer">
+      <p>Thank you for your order!</p>
+      <p>Please come again.</p>
+    </footer>
+  </div>
+</div>
